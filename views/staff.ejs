@@ -1,0 +1,235 @@
+<%
+  const currentPage = 'staff';
+  const pageTitle = 'Staff Management';
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+%>
+<%- include('partials/header', {currentPage: currentPage, pageTitle: pageTitle}) %>
+
+<% if (success) { %>
+<div class="alert alert-success alert-dismissible alert-auto-dismiss d-flex align-items-center gap-2 mb-3" role="alert">
+    <i class="bi bi-check-circle-fill"></i> <%= success %>
+    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+</div>
+<% } %>
+<% if (error) { %>
+<div class="alert alert-danger alert-dismissible alert-auto-dismiss d-flex align-items-center gap-2 mb-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill"></i> <%= error %>
+    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+</div>
+<% } %>
+
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-people-fill me-2"></i>Staff Members (<%= staff.length %>)</span>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addStaffModal">
+            <i class="bi bi-person-plus me-1"></i> Add Staff
+        </button>
+    </div>
+    <div class="card-body p-0">
+        <% if (staff.length === 0) { %>
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-people fs-1 d-block mb-2"></i>
+            No staff members yet. <a href="#" data-bs-toggle="modal" data-bs-target="#addStaffModal">Add one</a>.
+        </div>
+        <% } else { %>
+        <div class="table-wrapper">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Department</th>
+                        <th>Shift</th>
+                        <th>Basic Salary</th>
+                        <th>Joining Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% staff.forEach((s, idx) => { %>
+                    <tr>
+                        <td class="text-muted"><%= idx + 1 %></td>
+                        <td class="fw-semibold"><%= s.name %></td>
+                        <td><%= s.role %></td>
+                        <td><span class="badge bg-info text-dark"><%= s.department_name %></span></td>
+                        <td><%= s.shift_name || '—' %></td>
+                        <td class="fw-semibold">₹<%= Number(s.basic_salary).toLocaleString('en-IN') %></td>
+                        <td><%= new Date(s.joining_date).toLocaleDateString('en-IN') %></td>
+                        <td>
+                            <span class="badge <%= s.status === 'active' ? 'bg-success' : 'bg-secondary' %>">
+                                <%= s.status %>
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a href="/payroll/report/<%= s.id %>" class="btn btn-sm btn-outline-info" title="Salary Report">
+                                <i class="bi bi-file-earmark-text"></i>
+                            </a>
+                            <button class="btn btn-sm btn-outline-secondary"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#editStaffModal"
+                                    data-name="<%= s.name %>"
+                                    data-role="<%= s.role %>"
+                                    data-department_id="<%= s.department_id %>"
+                                    data-shift_id="<%= s.shift_id || '' %>"
+                                    data-basic_salary="<%= s.basic_salary %>"
+                                    data-joining_date="<%= new Date(s.joining_date).toISOString().split('T')[0] %>"
+                                    data-phone="<%= s.phone || '' %>"
+                                    data-email="<%= s.email || '' %>"
+                                    data-status="<%= s.status %>"
+                                    data-form-action="/staff/<%= s.id %>/update">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <form method="POST" action="/staff/<%= s.id %>/delete"
+                                  class="d-inline form-delete" data-label="<%= s.name %>">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<!-- Add Staff Modal -->
+<div class="modal fade" id="addStaffModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Add Staff Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="/staff">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. Dr. John Smith" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Role / Designation <span class="text-danger">*</span></label>
+                            <input type="text" name="role" class="form-control" placeholder="e.g. Doctor, Nurse, Technician" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Department <span class="text-danger">*</span></label>
+                            <select name="department_id" class="form-select" required>
+                                <option value="">Select Department</option>
+                                <% departments.forEach(d => { %>
+                                <option value="<%= d.id %>"><%= d.name %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Assigned Shift</label>
+                            <select name="shift_id" class="form-select">
+                                <option value="">Select Shift</option>
+                                <% shifts.forEach(sh => { %>
+                                <option value="<%= sh.id %>"><%= sh.name %> (<%= sh.start_time.slice(0,5) %> – <%= sh.end_time.slice(0,5) %>)</option>
+                                <% }) %>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Basic Salary (₹) <span class="text-danger">*</span></label>
+                            <input type="number" name="basic_salary" class="form-control" placeholder="e.g. 50000" min="0" step="0.01" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Joining Date <span class="text-danger">*</span></label>
+                            <input type="date" name="joining_date" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" name="phone" class="form-control" placeholder="e.g. 9876543210" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" name="email" class="form-control" placeholder="e.g. john@hospital.com" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Staff Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Staff Modal -->
+<div class="modal fade" id="editStaffModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Edit Staff Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Role / Designation <span class="text-danger">*</span></label>
+                            <input type="text" name="role" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Department <span class="text-danger">*</span></label>
+                            <select name="department_id" class="form-select" required>
+                                <option value="">Select Department</option>
+                                <% departments.forEach(d => { %>
+                                <option value="<%= d.id %>"><%= d.name %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Assigned Shift</label>
+                            <select name="shift_id" class="form-select">
+                                <option value="">Select Shift</option>
+                                <% shifts.forEach(sh => { %>
+                                <option value="<%= sh.id %>"><%= sh.name %> (<%= sh.start_time.slice(0,5) %> – <%= sh.end_time.slice(0,5) %>)</option>
+                                <% }) %>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Basic Salary (₹) <span class="text-danger">*</span></label>
+                            <input type="number" name="basic_salary" class="form-control" min="0" step="0.01" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Joining Date <span class="text-danger">*</span></label>
+                            <input type="date" name="joining_date" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" name="phone" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" name="email" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Staff Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

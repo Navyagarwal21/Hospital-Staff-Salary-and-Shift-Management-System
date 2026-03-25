@@ -1,0 +1,137 @@
+<%
+  const currentPage = 'dashboard';
+  const pageTitle = 'Dashboard';
+%>
+<%- include('partials/header', {currentPage: currentPage, pageTitle: pageTitle}) %>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center gap-3 p-3">
+                <div class="card-icon bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-value text-primary"><%= staffCount %></div>
+                    <div class="stat-label">Active Staff</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center gap-3 p-3">
+                <div class="card-icon bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-building"></i>
+                </div>
+                <div>
+                    <div class="stat-value text-success"><%= deptCount %></div>
+                    <div class="stat-label">Departments</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center gap-3 p-3">
+                <div class="card-icon bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-calendar-check-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-value text-info"><%= presentToday %></div>
+                    <div class="stat-label">Present Today</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex align-items-center gap-3 p-3">
+                <div class="card-icon bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-cash-coin"></i>
+                </div>
+                <div>
+                    <div class="stat-value text-warning">₹<%= Number(totalPayroll).toLocaleString('en-IN', {maximumFractionDigits:0}) %></div>
+                    <div class="stat-label">Payroll This Month</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning-charge-fill text-warning me-2"></i>Quick Actions
+            </div>
+            <div class="card-body d-flex flex-wrap gap-2">
+                <a href="/attendance" class="btn btn-primary">
+                    <i class="bi bi-calendar-check me-1"></i> Mark Attendance
+                </a>
+                <a href="/staff" class="btn btn-success">
+                    <i class="bi bi-person-plus me-1"></i> Add Staff
+                </a>
+                <a href="/departments" class="btn btn-info text-white">
+                    <i class="bi bi-building-add me-1"></i> Manage Departments
+                </a>
+                <a href="/payroll" class="btn btn-warning">
+                    <i class="bi bi-cash-stack me-1"></i> Generate Payroll
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Payroll -->
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-clock-history me-2"></i>Recent Payroll Records</span>
+        <a href="/payroll" class="btn btn-sm btn-outline-primary">View All</a>
+    </div>
+    <div class="card-body p-0">
+        <% if (recentPayroll.length === 0) { %>
+        <div class="text-center text-muted py-4">
+            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+            No payroll records yet.
+            <a href="/payroll">Generate payroll</a> to get started.
+        </div>
+        <% } else { %>
+        <div class="table-wrapper">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Staff Name</th>
+                        <th>Department</th>
+                        <th>Month / Year</th>
+                        <th class="text-end">Net Salary</th>
+                        <th>Generated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% recentPayroll.forEach(r => { %>
+                    <tr>
+                        <td class="fw-semibold"><%= r.staff_name %></td>
+                        <td><span class="badge bg-info text-dark"><%= r.department_name %></span></td>
+                        <td>
+                            <%= ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][r.month-1] %>
+                            <%= r.year %>
+                        </td>
+                        <td class="text-end fw-bold text-success">
+                            ₹<%= Number(r.net_salary).toLocaleString('en-IN', {minimumFractionDigits:2}) %>
+                        </td>
+                        <td class="text-muted" style="font-size:12px;">
+                            <%= new Date(r.generated_at).toLocaleDateString('en-IN') %>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

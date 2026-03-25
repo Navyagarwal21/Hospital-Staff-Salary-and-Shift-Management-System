@@ -1,0 +1,131 @@
+<%
+  const currentPage = 'attendance';
+  const pageTitle = 'Attendance';
+  const statusOptions = [
+    { value: 'present', label: 'Present', cls: 'success' },
+    { value: 'absent',  label: 'Absent',  cls: 'danger' },
+    { value: 'half_day',label: 'Half Day',cls: 'warning' },
+    { value: 'leave',   label: 'Leave',   cls: 'secondary' }
+  ];
+%>
+<%- include('partials/header', {currentPage: currentPage, pageTitle: pageTitle}) %>
+
+<% if (success) { %>
+<div class="alert alert-success alert-dismissible alert-auto-dismiss d-flex align-items-center gap-2 mb-3" role="alert">
+    <i class="bi bi-check-circle-fill"></i> <%= success %>
+    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+</div>
+<% } %>
+<% if (error) { %>
+<div class="alert alert-danger alert-dismissible alert-auto-dismiss d-flex align-items-center gap-2 mb-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill"></i> <%= error %>
+    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+</div>
+<% } %>
+
+<!-- Date Selector -->
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="GET" action="/attendance" class="d-flex align-items-center gap-3">
+            <label class="form-label mb-0 fw-semibold">Select Date:</label>
+            <input type="date" name="date" class="form-control" style="max-width:200px;"
+                   value="<%= selectedDate %>" onchange="this.form.submit()" />
+            <span class="text-muted" style="font-size:13px;">
+                <%= staffList.length %> active staff member<%= staffList.length !== 1 ? 's' : '' %>
+            </span>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <span>
+            <i class="bi bi-calendar-check-fill me-2"></i>
+            Attendance for
+            <strong><%= new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-IN', {weekday:'long', year:'numeric', month:'long', day:'numeric'}) %></strong>
+        </span>
+    </div>
+    <div class="card-body p-0">
+        <% if (staffList.length === 0) { %>
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-people fs-1 d-block mb-2"></i>
+            No active staff. <a href="/staff">Add staff members</a> first.
+        </div>
+        <% } else { %>
+        <form method="POST" action="/attendance">
+            <input type="hidden" name="attendance_date" value="<%= selectedDate %>" />
+            <div class="table-wrapper">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Staff Name</th>
+                            <th>Department</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Shift</th>
+                            <th>Overtime (hrs)</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% staffList.forEach((s, idx) => { %>
+                        <tr class="attendance-row">
+                            <td class="text-muted align-middle"><%= idx + 1 %></td>
+                            <td class="align-middle fw-semibold"><%= s.name %></td>
+                            <td class="align-middle">
+                                <span class="badge bg-info text-dark"><%= s.department_name %></span>
+                            </td>
+                            <td class="align-middle" style="font-size:13px;"><%= s.role %></td>
+                            <td class="align-middle">
+                                <input type="hidden" name="staff_id" value="<%= s.id %>" />
+                                <select name="status" class="form-select form-select-sm" style="min-width:110px;">
+                                    <% statusOptions.forEach(opt => { %>
+                                    <option value="<%= opt.value %>"
+                                        <%= (s.att_status || 'present') === opt.value ? 'selected' : '' %>>
+                                        <%= opt.label %>
+                                    </option>
+                                    <% }) %>
+                                </select>
+                            </td>
+                            <td class="align-middle">
+                                <select name="shift_id" class="form-select form-select-sm" style="min-width:120px;">
+                                    <option value="">— None —</option>
+                                    <% shifts.forEach(sh => { %>
+                                    <option value="<%= sh.id %>"
+                                        <%= (s.att_shift_id == sh.id) ? 'selected' : '' %>>
+                                        <%= sh.name %>
+                                    </option>
+                                    <% }) %>
+                                </select>
+                            </td>
+                            <td class="align-middle">
+                                <input type="number" name="overtime_hours"
+                                       class="form-control form-control-sm"
+                                       style="max-width:80px;"
+                                       min="0" max="24" step="0.5"
+                                       value="<%= s.overtime_hours || 0 %>" />
+                            </td>
+                            <td class="align-middle">
+                                <input type="text" name="notes"
+                                       class="form-control form-control-sm"
+                                       style="min-width:120px;"
+                                       placeholder="Optional note"
+                                       value="<%= s.notes || '' %>" />
+                            </td>
+                        </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-3 border-top">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i> Save Attendance
+                </button>
+            </div>
+        </form>
+        <% } %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

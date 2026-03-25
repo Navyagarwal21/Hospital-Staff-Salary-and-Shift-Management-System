@@ -1,0 +1,104 @@
+<%
+  const currentPage = 'payroll';
+  const pageTitle = 'Salary Report';
+  const monthNames = ['January','February','March','April','May','June',
+                      'July','August','September','October','November','December'];
+%>
+<%- include('partials/header', {currentPage: currentPage, pageTitle: pageTitle}) %>
+
+<div class="d-flex align-items-center gap-2 mb-3">
+    <a href="/payroll" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Back to Payroll
+    </a>
+    <a href="/staff" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-people me-1"></i> All Staff
+    </a>
+</div>
+
+<!-- Staff Info Card -->
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
+                     style="width:64px;height:64px;font-size:24px;">
+                    <%= staff.name.charAt(0).toUpperCase() %>
+                </div>
+            </div>
+            <div class="col">
+                <h5 class="mb-1 fw-bold"><%= staff.name %></h5>
+                <div class="text-muted" style="font-size:13px;">
+                    <%= staff.role %> &bull; <%= staff.department_name %>
+                    <% if (staff.shift_name) { %> &bull; <%= staff.shift_name %> Shift<% } %>
+                </div>
+                <div class="mt-1">
+                    <span class="badge bg-primary me-1">Basic Salary: ₹<%= Number(staff.basic_salary).toLocaleString('en-IN') %></span>
+                    <span class="badge <%= staff.status === 'active' ? 'bg-success' : 'bg-secondary' %>"><%= staff.status %></span>
+                </div>
+            </div>
+            <% if (staff.phone || staff.email) { %>
+            <div class="col-auto text-muted" style="font-size:13px;">
+                <% if (staff.phone) { %><div><i class="bi bi-phone me-1"></i><%= staff.phone %></div><% } %>
+                <% if (staff.email) { %><div><i class="bi bi-envelope me-1"></i><%= staff.email %></div><% } %>
+            </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<!-- Salary History -->
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-file-earmark-bar-graph me-2"></i>
+        Salary History (<%= records.length %> records)
+    </div>
+    <div class="card-body p-0">
+        <% if (records.length === 0) { %>
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-clipboard-x fs-1 d-block mb-2"></i>
+            No salary records found. <a href="/payroll">Generate payroll</a> first.
+        </div>
+        <% } else { %>
+        <div class="table-wrapper">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Month / Year</th>
+                        <th class="text-end">Basic Salary</th>
+                        <th class="text-center">Working Days</th>
+                        <th class="text-center">Present</th>
+                        <th class="text-center">Absent</th>
+                        <th class="text-center">OT Hours</th>
+                        <th class="text-end">OT Pay</th>
+                        <th class="text-end">Deductions</th>
+                        <th class="text-end">Net Salary</th>
+                        <th>Generated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% records.forEach(r => { %>
+                    <tr>
+                        <td class="fw-semibold"><%= monthNames[r.month - 1] %> <%= r.year %></td>
+                        <td class="text-end">₹<%= Number(r.basic_salary).toLocaleString('en-IN') %></td>
+                        <td class="text-center"><%= r.total_working_days %></td>
+                        <td class="text-center text-success fw-semibold"><%= r.days_present %></td>
+                        <td class="text-center text-danger"><%= r.days_absent %></td>
+                        <td class="text-center"><%= r.total_overtime_hours %></td>
+                        <td class="text-end text-success">₹<%= Number(r.overtime_pay).toLocaleString('en-IN', {minimumFractionDigits:2}) %></td>
+                        <td class="text-end text-danger">₹<%= Number(r.deductions).toLocaleString('en-IN', {minimumFractionDigits:2}) %></td>
+                        <td class="text-end fw-bold text-primary">
+                            ₹<%= Number(r.net_salary).toLocaleString('en-IN', {minimumFractionDigits:2}) %>
+                        </td>
+                        <td class="text-muted" style="font-size:12px;">
+                            <%= new Date(r.generated_at).toLocaleDateString('en-IN') %>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
