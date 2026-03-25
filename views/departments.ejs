@@ -1,0 +1,139 @@
+<%
+  const currentPage = 'departments';
+  const pageTitle = 'Departments';
+%>
+<%- include('partials/header', {currentPage: currentPage, pageTitle: pageTitle}) %>
+
+<% if (success) { %>
+<div class="alert alert-success alert-dismissible alert-auto-dismiss d-flex align-items-center gap-2 mb-3" role="alert">
+    <i class="bi bi-check-circle-fill"></i> <%= success %>
+    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+</div>
+<% } %>
+<% if (error) { %>
+<div class="alert alert-danger alert-dismissible alert-auto-dismiss d-flex align-items-center gap-2 mb-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill"></i> <%= error %>
+    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+</div>
+<% } %>
+
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-building me-2"></i>Departments (<%= departments.length %>)</span>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addDeptModal">
+            <i class="bi bi-plus-lg me-1"></i> Add Department
+        </button>
+    </div>
+    <div class="card-body p-0">
+        <% if (departments.length === 0) { %>
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-building fs-1 d-block mb-2"></i>
+            No departments yet. <a href="#" data-bs-toggle="modal" data-bs-target="#addDeptModal">Add one</a>.
+        </div>
+        <% } else { %>
+        <div class="table-wrapper">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Department Name</th>
+                        <th>Description</th>
+                        <th>Staff Count</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% departments.forEach((dept, idx) => { %>
+                    <tr>
+                        <td class="text-muted"><%= idx + 1 %></td>
+                        <td class="fw-semibold"><%= dept.name %></td>
+                        <td class="text-muted"><%= dept.description || '—' %></td>
+                        <td>
+                            <span class="badge bg-primary"><%= dept.staff_count %></span>
+                        </td>
+                        <td class="text-muted" style="font-size:12px;">
+                            <%= new Date(dept.created_at).toLocaleDateString('en-IN') %>
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-secondary"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#editDeptModal"
+                                    data-name="<%= dept.name %>"
+                                    data-description="<%= dept.description || '' %>"
+                                    data-form-action="/departments/<%= dept.id %>/update">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <form method="POST" action="/departments/<%= dept.id %>/delete"
+                                  class="d-inline form-delete" data-label="<%= dept.name %>">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<!-- Add Department Modal -->
+<div class="modal fade" id="addDeptModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-building-add me-2"></i>Add Department</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="/departments">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Department Name <span class="text-danger">*</span></label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Cardiology" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="Brief description (optional)"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Department</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Department Modal -->
+<div class="modal fade" id="editDeptModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Edit Department</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Department Name <span class="text-danger">*</span></label>
+                        <input type="text" name="name" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Department</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,32 @@
+{
+  "name": "hospital-staff-salary-and-shift-management-system",
+  "version": "1.0.0",
+  "description": "A web-based Hospital Staff Salary &amp; Shift Management System with attendance tracking, payroll processing, and staff management",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Navyagarwal21/Hospital-Staff-Salary-and-Shift-Management-System.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Navyagarwal21/Hospital-Staff-Salary-and-Shift-Management-System/issues"
+  },
+  "homepage": "https://github.com/Navyagarwal21/Hospital-Staff-Salary-and-Shift-Management-System#readme",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.3.1",
+    "ejs": "^5.0.1",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.3.1",
+    "express-session": "^1.19.0",
+    "method-override": "^3.0.0",
+    "mysql2": "^3.20.0"
+  }
+}

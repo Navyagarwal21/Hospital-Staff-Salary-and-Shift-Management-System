@@ -1,0 +1,172 @@
+<%
+  const currentPage = 'payroll';
+  const pageTitle = 'Payroll Management';
+  const monthNames = ['January','February','March','April','May','June',
+                      'July','August','September','October','November','December'];
+%>
+<%- include('partials/header', {currentPage: currentPage, pageTitle: pageTitle}) %>
+
+<% if (success) { %>
+<div class="alert alert-success alert-dismissible alert-auto-dismiss d-flex align-items-center gap-2 mb-3" role="alert">
+    <i class="bi bi-check-circle-fill"></i> <%= success %>
+    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+</div>
+<% } %>
+<% if (error) { %>
+<div class="alert alert-danger alert-dismissible alert-auto-dismiss d-flex align-items-center gap-2 mb-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill"></i> <%= error %>
+    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+</div>
+<% } %>
+
+<!-- Controls -->
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-auto">
+                <label class="form-label">Month</label>
+                <select id="filterMonth" class="form-select" style="width:140px;">
+                    <% monthNames.forEach((name, idx) => { %>
+                    <option value="<%= idx+1 %>" <%= (idx+1) === selectedMonth ? 'selected' : '' %>><%= name %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="col-auto">
+                <label class="form-label">Year</label>
+                <select id="filterYear" class="form-select" style="width:100px;">
+                    <% years.forEach(y => { %>
+                    <option value="<%= y %>" <%= y === selectedYear ? 'selected' : '' %>><%= y %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button id="viewBtn" class="btn btn-outline-secondary">
+                    <i class="bi bi-eye me-1"></i> View
+                </button>
+            </div>
+            <div class="col-auto ms-auto">
+                <form method="POST" action="/payroll/generate" id="generateForm">
+                    <input type="hidden" name="month" id="genMonth" value="<%= selectedMonth %>" />
+                    <input type="hidden" name="year" id="genYear" value="<%= selectedYear %>" />
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-play-circle me-1"></i>
+                        Generate Payroll for
+                        <%= monthNames[selectedMonth - 1] %> <%= selectedYear %>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payroll Table -->
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <span>
+            <i class="bi bi-table me-2"></i>
+            Payroll — <%= monthNames[selectedMonth - 1] %> <%= selectedYear %>
+            (<%= records.length %> record<%= records.length !== 1 ? 's' : '' %>)
+        </span>
+        <% if (records.length > 0) { %>
+        <span class="fw-bold text-success">
+            Total: ₹<%= records.reduce((s,r)=>s+Number(r.net_salary),0).toLocaleString('en-IN',{minimumFractionDigits:2}) %>
+        </span>
+        <% } %>
+    </div>
+    <div class="card-body p-0">
+        <% if (records.length === 0) { %>
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-cash-coin fs-1 d-block mb-2"></i>
+            No payroll generated for this month yet.
+            Use the <strong>Generate Payroll</strong> button above.
+        </div>
+        <% } else { %>
+        <div class="table-wrapper">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Staff Name</th>
+                        <th>Department</th>
+                        <th>Role</th>
+                        <th class="text-end">Basic Salary</th>
+                        <th class="text-center">Working Days</th>
+                        <th class="text-center">Days Present</th>
+                        <th class="text-center">Days Absent</th>
+                        <th class="text-center">OT Hours</th>
+                        <th class="text-end">OT Pay</th>
+                        <th class="text-end">Deductions</th>
+                        <th class="text-end">Net Salary</th>
+                        <th class="text-center">Report</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% records.forEach((r, idx) => { %>
+                    <tr>
+                        <td class="text-muted"><%= idx + 1 %></td>
+                        <td class="fw-semibold"><%= r.staff_name %></td>
+                        <td><span class="badge bg-info text-dark"><%= r.department_name %></span></td>
+                        <td style="font-size:13px;"><%= r.role %></td>
+                        <td class="text-end">₹<%= Number(r.basic_salary).toLocaleString('en-IN') %></td>
+                        <td class="text-center"><%= r.total_working_days %></td>
+                        <td class="text-center text-success fw-semibold"><%= r.days_present %></td>
+                        <td class="text-center text-danger"><%= r.days_absent %></td>
+                        <td class="text-center"><%= r.total_overtime_hours %></td>
+                        <td class="text-end text-success">₹<%= Number(r.overtime_pay).toLocaleString('en-IN', {minimumFractionDigits:2}) %></td>
+                        <td class="text-end text-danger">₹<%= Number(r.deductions).toLocaleString('en-IN', {minimumFractionDigits:2}) %></td>
+                        <td class="text-end fw-bold text-primary">
+                            ₹<%= Number(r.net_salary).toLocaleString('en-IN', {minimumFractionDigits:2}) %>
+                        </td>
+                        <td class="text-center">
+                            <a href="/payroll/report/<%= r.staff_id %>" class="btn btn-sm btn-outline-primary" title="View Report">
+                                <i class="bi bi-file-earmark-bar-graph"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <td colspan="4" class="fw-bold text-end">Totals</td>
+                        <td class="text-end fw-bold">
+                            ₹<%= records.reduce((s,r)=>s+Number(r.basic_salary),0).toLocaleString('en-IN') %>
+                        </td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td class="text-center fw-bold">
+                            <%= records.reduce((s,r)=>s+Number(r.total_overtime_hours),0).toFixed(1) %>
+                        </td>
+                        <td class="text-end fw-bold text-success">
+                            ₹<%= records.reduce((s,r)=>s+Number(r.overtime_pay),0).toLocaleString('en-IN', {minimumFractionDigits:2}) %>
+                        </td>
+                        <td class="text-end fw-bold text-danger">
+                            ₹<%= records.reduce((s,r)=>s+Number(r.deductions),0).toLocaleString('en-IN', {minimumFractionDigits:2}) %>
+                        </td>
+                        <td class="text-end fw-bold text-primary">
+                            ₹<%= records.reduce((s,r)=>s+Number(r.net_salary),0).toLocaleString('en-IN', {minimumFractionDigits:2}) %>
+                        </td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<script>
+document.getElementById('viewBtn').addEventListener('click', function() {
+    const m = document.getElementById('filterMonth').value;
+    const y = document.getElementById('filterYear').value;
+    window.location.href = `/payroll?month=${m}&year=${y}`;
+});
+document.getElementById('filterMonth').addEventListener('change', function() {
+    document.getElementById('genMonth').value = this.value;
+});
+document.getElementById('filterYear').addEventListener('change', function() {
+    document.getElementById('genYear').value = this.value;
+});
+</script>
+
+<%- include('partials/footer') %>
